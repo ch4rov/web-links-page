@@ -17,7 +17,6 @@ services:
     restart: always
     volumes:
       - ./src:/usr/share/nginx/html
-      - ./.env:/usr/share/nginx/html/.env
     networks:
       - app-network
 
