@@ -1,38 +1,29 @@
 services:
   web:
     image: nginx:alpine
-    container_name: my-linktree
+    container_name: my-page-web
     restart: always
     volumes:
       - ./src:/usr/share/nginx/html
       - ./nginx.conf:/etc/nginx/conf.d/default.conf
     networks:
       - app-network
+      - proxy_net       # <--- 1. ДОБАВИТЬ СЮДА
     depends_on:
       - php
 
   php:
     image: php:8.2-fpm-alpine
-    container_name: php-fpm
+    container_name: my-page-php-fpm
     restart: always
     volumes:
       - ./src:/usr/share/nginx/html
       - ./.env:/usr/share/nginx/html/.env
     networks:
-      - app-network
-
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: cloudflared-tunnel
-    restart: always
-    command: tunnel run
-    environment:
-      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
-    networks:
-      - app-network
-    depends_on:
-      - web
+      - app-network     # <--- php оставляем только в локальной сети
 
 networks:
   app-network:
     driver: bridge
+  proxy_net:            # <--- 2. ДОБАВИТЬ СЮДА
+    external: true      # <--- Это скажет Docker, что сеть уже создана извне
