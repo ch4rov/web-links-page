@@ -1,43 +1,12 @@
 services:
   web:
-    image: nginx:alpine
+    build:
+      context: .
+      target: web
     container_name: my-page-web
     restart: always
-    volumes:
-      - ./src:/usr/share/nginx/html
-    command:
-      - /bin/sh
-      - -c
-      - |
-        cat > /etc/nginx/conf.d/default.conf <<'EOF'
-        server {
-            listen 80;
-            server_name localhost;
-            root /usr/share/nginx/html;
-            index index.html index.php;
-
-            location / {
-                try_files $$uri $$uri/ =404;
-            }
-
-            location ~ \.php$$ {
-                fastcgi_pass php:9000;
-                fastcgi_index index.php;
-                fastcgi_param SCRIPT_FILENAME $$document_root$$fastcgi_script_name;
-                include fastcgi_params;
-            }
-
-            location ~ /\.env {
-                deny all;
-            }
-
-            location ~* \.(jpg|jpeg|png|gif|ico|css|js|svg)$$ {
-                expires 7d;
-                add_header Cache-Control "public, immutable";
-            }
-        }
-        EOF
-        exec nginx -g 'daemon off;'
+    ports:
+      - "8080:80"
     networks:
       - app-network
       - proxy_net
@@ -45,11 +14,11 @@ services:
       - php
 
   php:
-    image: php:8.2-fpm-alpine
+    build:
+      context: .
+      target: php
     container_name: my-page-php-fpm
     restart: always
-    volumes:
-      - ./src:/usr/share/nginx/html
     networks:
       - app-network
 
