@@ -19,6 +19,8 @@ services:
       target: php
     container_name: my-page-php-fpm
     restart: always
+    volumes:
+      - ./.env:/usr/share/nginx/html/.env:ro
     networks:
       - app-network
 
